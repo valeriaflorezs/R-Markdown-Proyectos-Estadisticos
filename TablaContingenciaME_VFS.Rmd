@@ -1,0 +1,470 @@
+---
+title: "Taller Tablas de Contingencia"
+author: "Valeria Florez"
+date: "2025-09-09"
+output:
+  html_document:
+    theme: journal
+    toc: true
+    toc_float:
+      collapsed: true
+    code_folding: hide
+  pdf_document:
+    toc: true
+---
+
+# Ejercicio 1
+De acuerdo con un estudio de cierta universidad con relación a cierto tipo de especie animal, los machos sobreviven más que las hembras en invierno. Considere los siguientes datos sobre la sobrevivencia en el invierno de 100 machos y 100 hembras de esa especie animal:
+
+
+## Tabla de contingencia
+```{r}
+observados <- matrix(c(42, 33, 25,
+                       40, 21, 39),
+                     nrow = 3, byrow = FALSE,
+                     dimnames = list(
+                       Tiempo = c("Menos de 10 días", "De 10 a 20 días", "Más de 20 días"),
+                       Sexo = c("Macho", "Hembra")
+                     ))
+observados
+```
+- Los machos tienen más casos en la categoría de 10–20 días de supervivencia, en relación a las hembras.
+- En menos de 10 días, la diferencia entre sexos es mínima (42 vs 40).
+- En más de 20 días, las hembras superan claramente a los machos (39 vs 25).
+
+En general, las hembras muestran mayor resistencia a largo plazo, mientras que los machos concentran su supervivencia en la franja intermedia.
+
+### Totales por fila, por columna y total general
+```{r}
+fila_totales <- rowSums(observados)
+col_totales <- colSums(observados)
+total_general <- sum(observados)
+
+fila_totales
+col_totales
+total_general
+```
+### Hallamos las frec. esperadas bajo H0
+```{r}
+esperados <- outer(fila_totales, col_totales, FUN = function(f, c) f * c / total_general)
+dimnames(esperados) <- dimnames(observados)
+esperados
+```
+### Calcular estadístico Chi-Cuadrado, Grados de libertad y Valor crítico
+```{r}
+chi_cuadrado <- sum((observados - esperados)^2 / esperados)
+chi_cuadrado
+
+#Determinar grados de libertad
+df <- (nrow(observados) - 1) * (ncol(observados) - 1)
+df
+
+#Valor crítico y decisión al 5%
+alfa <- 0.05
+valor_critico <- qchisq(1 - alfa, df)
+valor_critico
+```
+Para 200 animales (100 machos, 100 hembras). Chi² = 5.77, gl = 2, p = 0.0556.
+
+### Comparación
+```{r}
+rechaza_H0 <- chi_cuadrado > valor_critico
+rechaza_H0
+
+if (rechaza_H0) {
+  conclusion <- "Se rechaza H0: existen diferencias significativas en las proporciones de supervivencia entre machos y hembras en cada intervalo de tiempo"
+} else {
+  conclusion <- "No se rechaza H₀: no hay evidencia suficiente, al 5% de significancia, para afirmar que las proporciones de supervivencia entre machos y hembras difieren por intervalo de tiempo"
+}
+conclusion
+
+#### Calculando el p-valor
+valor_p <- pchisq(chi_cuadrado, df, lower.tail = FALSE)
+valor_p
+```
+### Si usamos la función chisq.test del paquete stat
+```{r}
+chisq.test(observados)
+```
+
+# Ejercicio 2
+Se calificó una muestra de universidades según el número de doctores investigadores que tenían y según si éstos tenían o no un proyecto de trabajo social. La siguiente tabla contiene los números en cada categoría. Contraste, basándose en las universidades y el hecho de tener o no proyecto de trabajo social.
+
+## Tabla de contingencia
+```{r}
+observados1 <- matrix(c(13, 18, 32,
+                       10, 12, 6),
+                     nrow = 3, byrow = FALSE,
+                     dimnames = list(
+                       Doctores = c("Menos de 5", "Entre 5 y 8", "Más de 8"),
+                       Proyecto = c("Con proyecto", "Sin proyecto")
+                     ))
+observados1
+```
+- Universidades con menos de 5 doctores tienen una proporción baja–moderada de proyectos sociales (13 de 23).
+- Las de entre 5 y 8 doctores muestran una proporción intermedia (18 de 30).
+- Las de más de 8 doctores concentran la mayor parte de proyectos sociales (32 de 38).
+
+En general, a mayor número de doctores, mayor es la probabilidad de que la universidad desarrolle proyectos sociales.
+
+### Totales por fila, columna y total general
+```{r}
+fila1_totales<- rowSums(observados1)
+col1_totales<- colSums(observados1)
+total1_general<- sum(observados1)
+fila1_totales
+col1_totales
+total1_general
+```
+### Hallemos las frec. esperadas bajo H0
+```{r}
+esperados1 <- outer(fila1_totales, col1_totales, FUN = function(f, c) f * c / total1_general)
+dimnames(esperados1) <- dimnames(observados1)
+esperados1
+```
+
+### Calculemos del estadístico Chi-Cuadrado, Grados de libertad y Valor crítico
+```{r}
+chi1_cuadrado<- sum((observados1 - esperados1)^2 / esperados1)
+chi1_cuadrado
+#Determinemos los grados de libertad
+df <- (nrow(observados1) - 1) * (ncol(observados1) - 1)
+df
+
+#valor crítico y decisión al 5%
+alfa <- 0.05
+valor1_critico <- qchisq(1 - alfa, df)
+valor1_critico
+```
+Para 91 universidades clasificadas. Chi² = 6.95, gl = 2, p = 0.0310.
+
+### Comparación
+```{r}
+rechaza1_H0 <- chi1_cuadrado > valor1_critico
+rechaza1_H0
+
+#Conclusiones
+if (rechaza1_H0) {
+  conclusion <- "Se rechaza H0: existe evidencia significativa, al 5% de significancia, de que el hecho de tener o no proyecto de trabajo social depende de la universidad (no son independientes)."
+} else {
+  conclusion <- "No se rechaza H0: no hay evidencia suficiente, al 5% de significancia, para afirmar que el hecho de tener o no proyecto de trabajo social depende de la universidad (son independientes)."
+}
+conclusion
+
+#Calculando en P-valor
+valor1_p <- pchisq(chi1_cuadrado, df, lower.tail = FALSE)
+valor1_p
+```
+### Si usamos la función chisq.test del paquete stat
+```{r}
+chisq.test(observados1)
+```
+
+# Ejercicio 3
+Como parte de un determinado cuestionario, se preguntó a muestras aleatorias de estudiantes universitarios lo siguiente:
+¿Se acuesta antes de las 10:00 p.m.?
+Los resultados aparecen en la siguiente tabla.
+
+## Tabla de contingencia
+```{r}
+observados2 <- matrix(c(5, 70, 121,
+                       4, 45, 169),
+                     nrow = 3, byrow = FALSE,
+                     dimnames = list(
+                       Respuesta = c("Siempre", "A veces", "Nunca"),
+                       Sexo = c("Hombres", "Mujeres")
+                     ))
+observados2
+```
+- En ambos sexos, la opción más frecuente es “Nunca” acostarse temprano, aunque la proporción es más alta en mujeres.
+- La opción “A veces” es la segunda más común, más frecuente en hombres que en mujeres.
+- La opción “Siempre” acostarse antes de las 10 es muy baja en los dos sexos.
+
+En general, las mujeres trasnochan más que los hombres según estos datos.
+
+### Totales por fila, columna y total general
+```{r}
+filas2_totales<- rowSums(observados2)
+columnas2_totales<- colSums(observados2)
+total2_general <-sum(observados2)
+```
+### Hallemos las frec. esperadas bajo  H0
+```{r}
+esperados2 <- outer(filas2_totales, columnas2_totales, FUN = function(f, c) f * c/ total2_general)
+esperados2
+```
+### Calculemos del estadístico Chi-Cuadrado, Grados de libertad y Valor crítico
+```{r}
+chi2_cuadrado<- sum((observados2 - esperados2)^2 / esperados2)
+chi2_cuadrado
+
+#Determinemos los grados de libertad
+df <- (nrow(observados2) - 1) * (ncol(observados2) - 1)
+df
+
+#valor crítico y decisión al  5%
+alfa <- 0.05
+valor2_critico <- qchisq(1 - alfa, df)
+valor2_critico
+```
+Para 414 estudiantes (hombres y mujeres). Chi² = 12.36, gl = 2, p = 0.00207.
+
+### Comparación
+```{r}
+rechaza2_H0 <- chi2_cuadrado > valor2_critico
+rechaza2_H0
+
+#Conclusión
+if (rechaza2_H0) {
+  conclusion <- "Se rechaza H0: hay evidencia suficiente, al nivel de significancia 0.05, para afirmar que la proporción de estudiantes que se acuestan antes de las 10:00 p.m. difiere entre hombres y mujeres."
+} else {
+  conclusion <- "No se rechaza H0: no hay evidencia suficiente, al nivel de significancia 0.05, para afirmar que la proporción de estudiantes que se acuestan antes de las 10:00 p.m. difiere entre hombres y mujeres."
+}
+conclusion
+
+#Calculando el p-valor
+valor2_p <- pchisq(chi2_cuadrado, df, lower.tail = FALSE)
+valor2_p
+```
+### Si usamos la función chisq.test del paquete stat
+```{r message=FALSE, warning=FALSE}
+chisq.test(observados2, simulate.p.value = TRUE) 
+```
+
+# Ejercicio 4
+En un experimento para estudiar la dependencia entre los problemas de la vista y los hábitos de trabajar en el computador, se tomaron los siguientes datos de 180 personas.
+Pruebe la hipótesis de que los problemas visuales son independientes de los hábitos de trabajar en el computador. Utilice un nivel de significancia de 0,05.
+
+## Tabla de contingencia
+```{r}
+observados3 <- matrix(c(19, 26, 48,
+                       30, 36, 21),
+                     nrow = 2, byrow = TRUE,
+                     dimnames = list(
+                       Vista = c("Con problemas", "Sin problemas"),
+                       Computador = c("Nunca", "A veces", "Siempre")
+                     ))
+observados3
+```
+- Entre quienes nunca usan computador, 30 no presentan problemas visuales, mientras que 19 sí los tienen.
+- En la categoría “A veces”, los problemas visuales se presentan en 26 personas, frente a 36 sin problemas.
+- Entre quienes siempre usan computador, predominan los que presentan problemas visuales (48) frente a 21 sin problemas.
+
+En conjunto, se observa una tendencia creciente: a mayor uso del computador, mayor frecuencia de problemas visuales.
+
+### Totales por fila, columna y total general
+```{r}
+filas3_totales<- rowSums(observados3)
+columnas3_totales<- colSums(observados3)
+total3_general <-sum(observados3)
+filas3_totales
+columnas3_totales
+total3_general
+```
+### Hallemos las frecuencias esperadas bajo H0
+```{r}
+esperados3 <- outer(filas3_totales, columnas3_totales, FUN = function(f, c) f * c / total3_general)
+dimnames(esperados3) <- dimnames(observados3)
+esperados3
+```
+### Calculemos del estadístico Chi-Cuadrado, Grados de libertad y Valor crítico
+```{r}
+chi3_cuadrado<- sum((observados3 - esperados3)^2 / esperados3)
+chi3_cuadrado
+
+#Determinemos los grados de libertad
+df <- (nrow(observados3) - 1) * (ncol(observados3) - 1)
+df
+
+#valor crítico y decisión al 5%
+alfa <- 0.05
+valor3_critico <- qchisq(1 - alfa, df)
+valor3_critico
+```
+Para 180 personas. Chi² = 14.46, gl = 2, p = 0.00072.
+
+### Comparación
+```{r}
+rechaza3_H0 <- chi3_cuadrado > valor3_critico
+rechaza3_H0
+
+#Conclusión
+if (rechaza3_H0) {
+  conclusion <- "Se rechaza H0: hay evidencia suficiente al 5% de significancia, para afirmar que los problemas visuales están asociados con los hábitos de trabajar en el computador; (no son independientes)."
+} else {
+  conclusion <- "No se rechaza H0: no hay evidencia suficiente al 5% de significancia, para afirmar que los problemas visuales están asociados con los hábitos de trabajar en el computador; (son independientes)."
+}
+conclusion
+
+#Si calculamos el p-valor
+valor_p <- pchisq(chi3_cuadrado, df, lower.tail = FALSE)
+valor_p
+```
+
+### Si usamos la función chisq.test del paquete stat
+```{r}
+chisq.test(observados3)
+```
+
+# Ejercicio 5
+Una muestra de 200 estudiantes universitarios se clasifica de acuerdo con el estrato y el número de hermanos (hembras y varones) que tienen.
+Pruebe la hipótesis, con un nivel de significancia de 0,05, de que el número de hermanos es independiente del estrato.
+
+## Tabla de contingencia
+```{r}
+observados4 <- matrix(c(12, 17, 10,
+                       14, 37, 32,
+                       19, 42, 17),
+                     nrow = 3, byrow = TRUE,
+                     dimnames = list(
+                       Estrato = c("Bajo", "Medio", "Alto"),
+                       Hermanos = c("0-1", "2-3", "Más de 3")
+                     ))
+observados4
+```
+- En estratos bajos, lo más común es tener 2–3 hermanos, seguido de 0–1.
+- En estratos medios, se observa una alta proporción tanto de familias con 2–3 como con más de 3 hermanos, lo que refleja mayor tendencia a familias numerosas.
+- En estratos altos, también predomina la categoría de 2–3 hermanos, aunque hay un número notable en 0–1.
+
+En general, no se observa un patrón claro y consistente de que a menor estrato haya más hijos; la categoría “medio” concentra la mayor cantidad de familias con muchos hermanos.
+
+
+### Totales por fila, columna y total general
+```{r}
+filas4_totales<- rowSums(observados4)
+columnas4_totales<- colSums(observados4)
+total4_general <-sum(observados4)
+filas4_totales
+columnas4_totales
+total4_general
+```
+### Hallemos las frecuencias esperadas bajo  H0
+```{r}
+esperados4 <- outer(filas4_totales, columnas4_totales, FUN = function(f, c) f * c / total4_general)
+dimnames(esperados4) <- dimnames(observados4)
+esperados4
+```
+### Calculemos del estadístico Chi-Cuadrado, Grados de libertad y Valor crítico
+```{r}
+chi4_cuadrado<- sum((observados4 - esperados4)^2 / esperados4)
+chi4_cuadrado
+
+#Determinemos los grados de libertad
+df <- (nrow(observados4) - 1) * (ncol(observados4) - 1)
+df
+
+#valor crítico y decisión al 5%
+alfa <- 0.05
+valor4_critico <- qchisq(1 - alfa, df)
+valor4_critico
+```
+
+Para 200 estudiantes. Chi² = 7.46, gl = 4, p = 0.113.
+
+### Comparación
+```{r}
+rechaza4_H0 <- chi4_cuadrado > valor4_critico
+rechaza4_H0
+
+#Conclusión
+if (rechaza4_H0) {
+  conclusion <- "Se rechaza H0: hay evidencia significativa al 5%, para afirmar que el número de hermanos depende del estrato (no son independientes)."
+} else {
+  conclusion <- "No se rechaza H0: no hay evidencia suficiente al 5% de significancia, para afirmar que el número de hermanos depende del estrato (son independientes)"
+}
+conclusion
+
+#Si calculamos el p-valor
+valor_p <- pchisq(chi4_cuadrado, df, lower.tail = FALSE)
+valor_p
+```
+### Si usamos la función chisq.test del paquete stat
+```{r}
+chisq.test(observados4)
+```
+
+# Ejercicio 6
+El departamento de medicina de una universidad realiza un experimento para determinar el grado de alivio que proporcionan tres remedios para la fiebre.
+Cada remedio es tratado en 50 estudiantes y se registran los datos.
+Pruebe la hipótesis, con un nivel de significancia de 0,05, de que los tres remedios para la fiebre son igualmente efectivos.
+
+## Tabla de contingencia
+```{r}
+observados5 <- matrix(c(7, 9, 14,
+                       11, 13, 9,
+                       32, 28, 27),
+                     nrow = 3, byrow = TRUE,
+                     dimnames = list(
+                       Alivio = c("Sin alivio", "Cierto alivio", "Alivio completo"),
+                       Remedio = c("Remedio 1", "Remedio 2", "Remedio 3")
+                     ))
+observados5
+```
+- Los tres remedios tienen distribuciones muy similares en cuanto al nivel de alivio reportado.
+- La categoría más frecuente en todos los casos es “alivio completo”, seguida de “cierto alivio”.
+- La categoría menos común es “sin alivio”, lo que indica que los tres remedios tienen algún grado de efectividad.
+
+Ningún remedio sobresale claramente sobre los demás; en general, parecen tener efectos equivalentes.
+
+
+### Totales por fila, columna y total general
+```{r}
+filas5_totales<- rowSums(observados5)
+columnas5_totales<- colSums(observados5)
+total5_general <-sum(observados5)
+filas5_totales
+columnas5_totales
+total5_general
+```
+### Hallemos las frecuencias esperadas bajo H0
+```{r}
+esperados5 <- outer(filas5_totales, columnas5_totales, FUN = function(f, c) f * c / total5_general)
+dimnames(esperados5) <- dimnames(observados5)
+esperados5
+```
+### Calculemos del estadístico Chi-Cuadrado, Grados de libertad y Valor crítico
+```{r}
+chi5_cuadrado<- sum((observados5 - esperados5)^2 / esperados5)
+chi5_cuadrado
+
+#Determinemos los grados de libertad
+df <- (nrow(observados5) - 1) * (ncol(observados5) - 1)
+df
+
+#valor crítico y decisión al  5%
+alfa <- 0.05
+valor5_critico <- qchisq(1 - alfa, df)
+valor5_critico
+```
+
+Para 150 estudiantes y 3 remedios. Chi² = 3.81, gl = 4, p = 0.432.
+
+### Comparación
+```{r}
+rechaza5_H0 <- chi5_cuadrado > valor5_critico
+rechaza5_H0
+
+#Conclusión
+if (rechaza5_H0) {
+  conclusion <- "Se rechaza H0: hay evidencia suficiente, al 5% de significancia, para afirmar que al menos uno de los tres remedios para la fiebre no es igual de efectivo que los demas(los remedios no son igualmente efectivos)."
+} else {
+  conclusion <- "No se rechaza H0: no hay evidencia suficiente, al 5% de significancia, para afirmar que al menos uno de los tres remedios para la fiebre no es igual de efectivo que los demas(los remedios son igualmente efectivos)"
+}
+conclusion
+
+#Si calculamos el p-valor
+valor_p <- pchisq(chi5_cuadrado, df, lower.tail = FALSE)
+valor_p
+```
+### Si usamos la función chisq.test del paquete stat
+```{r}
+chisq.test(observados5)
+```
+
+
+
+
+
+
+
+

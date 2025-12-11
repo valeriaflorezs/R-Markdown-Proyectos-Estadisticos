@@ -1,0 +1,539 @@
+---
+title: "Taller Coeficiente Correlación"
+author: "Katherin Barrera & Valeria Florez"
+date: "2025-09-18"
+output:
+  html_document:
+    theme: journal
+    toc: true
+    toc_float:
+      collapsed: true
+    code_folding: hide
+  pdf_document:
+    toc: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r message=FALSE, warning=FALSE}
+# Carga de librerias
+library(tidyverse) 
+library(car)
+```
+
+# Ejercicio 1
+Los siguientes datos representan los gastos anuales en publicidad x (en millones de pesos) y las ventas y (en millones de pesos):
+```{r}
+x <- c(4.17, 10.04, 6.02, 1.52, 4.81, 7.70,
+       3.63, 4.65, 2.97, 1.57, 0.82, 1.57,
+       6.09, 3.08, 1.76, 3.09, 4.18)
+
+y <- c(96.97, 154.70, 151.61, 163.92, 147.82, 141.77,
+       179.18, 171.81, 200.23, 125.19, 120.49, 98.61,
+       196.67, 289.59, 105.71, 275.97, 95.83) 
+
+df_publicidad <- data.frame(x = x, y = y)
+```
+
+## Gráfico de dispersión
+```{r}
+df_publicidad %>% 
+  ggplot(aes(x = x, y = y)) +
+  geom_point(color = "purple", size = 3) +                         
+  geom_smooth(formula = 'y~x', method = "lm", se = TRUE, color = "purple4") +  
+  labs(
+    title = "Relacion entre los gastos y las ventas anuales en publicidad",
+    x = "Gastos anuales (millones de pesos)",
+    y = "Ventas anuales (millones de pesos)"
+  ) +
+  theme_bw()
+```
+
+## Prueba de Normalidad
+```{r}
+shapiro.test(df_publicidad$x)
+shapiro.test(df_publicidad$y)
+```
+
+
+## Coeficiente de Correlación de Pearson 
+```{r}
+x_ <- df_publicidad$x
+y_ <- df_publicidad$y
+n <- length(x_)
+
+xbar <- sum(x_) / n
+ybar <- sum(y_) / n
+
+xc <- x_ - xbar
+yc <- y_ - ybar
+
+Sxy <- sum(xc * yc)   
+Sxx <- sum(xc^2)            
+Syy <- sum(yc^2)         
+
+r <- Sxy / sqrt(Sxx * Syy)
+
+tibble(
+  n = n,
+  ptiempo = xbar,
+  ppeso   = ybar,
+  Sxy = Sxy,
+  Sxx = Sxx,
+  Syy = Syy,
+  r_pearson = r
+)
+cor(x, y, method = 'pearson')
+```
+
+
+Estadístico y valor crítico ($t_0$, $t_{\alpha/2, df}$)
+```{r}
+gl <- n - 2
+t_0 <- r * sqrt(gl) / sqrt(1 - r^2)
+alpha <- 0.05
+t_tab <- qt(1 - alpha/2, df = gl)
+```
+
+### Decisión
+```{r}
+if (abs(t_0) > t_tab) {
+  d <- "Rechazar H₀: existe evidencia estadísticamente significativa de correlación."
+} else {
+  d <-"No rechazar H0: los datos no aportan pruebas suficientes para afirmar que exista correlación."
+}
+d
+```
+
+## Intervalo de Confianza ($IC_{1-\alpha}$)
+```{r}
+z0 <- atanh(r)              
+se_z <- 1 / sqrt(n - 3)
+alpha <- 0.05
+z_tab <- qnorm(1 - alpha / 2)  
+ci_z <- c(z0 - z_tab * se_z,z0 + z_tab * se_z)
+ci_r <- tanh(ci_z)  
+ci_r
+
+cor.test(x,y, method = 'pearson')
+```
+El análisis de correlación de Pearson indica que no existe una relación lineal evidente entre las dos variables. El coeficiente de correlación, que fue aproximadamente 0.06 (r ≈ 0.06), muestra que no hay prácticamente ninguna asociación. El valor p (0.8191), además, es muy superior al nivel de referencia (0.05), así que no existen razones para descartar la suposición de que no hay correlación. El rango de confianza del 95% [-0.433, 0.525] abarca valores negativos y positivos, lo cual indica que, aun si existiera alguna relación, esta sería muy débil e irrelevante. Para concluir, los datos sugieren que no hay una relación lineal significativa entre las variables.
+
+
+# Ejercicio 2
+Los siguientes datos representan el número x de proyectos presentados el año pasado por 12 universidades privadas y la ayuda recibida y (en millones de pesos) para la ejecución de estos proyectos:
+
+```{r}
+x2 <- c(15.7, 17.2, 13.8, 24.2, 15.0, 12.7, 13.8, 18.7, 10.8, 11.8, 25.4, 17.2)
+y2 <- c(4, 3, 6, 5, 3, 12, 5, 1, 12, 11, 2, 4)
+
+df_proyectos <- data.frame(x = x2, y = y2)
+```
+
+
+## Prueba de Normalidad
+```{r}
+shapiro.test(df_proyectos$x)
+shapiro.test(df_proyectos$y)
+```
+
+
+## Coeficiente de Pearson ($r$)
+```{r}
+y2 <- df_proyectos$y
+n2 <- length(x2)
+
+xbar2 <- sum(x2) / n2
+ybar2 <- sum(y2) / n2
+
+xc2 <- x2 - xbar2
+yc2 <- y2 - ybar2
+
+Sxy2 <- sum(xc2 * yc2)   
+Sxx2 <- sum(xc2^2)            
+Syy2 <- sum(yc2^2)         
+
+r2 <- Sxy2 / sqrt(Sxx2 * Syy2)
+
+tibble(
+  n2 = n2,
+  ptiempo2 = xbar2,
+  ppeso2   = ybar2,
+  Sxy2 = Sxy2,
+  Sxx2 = Sxx2,
+  Syy2 = Syy2,
+  r_pearson2 = r2
+)
+
+cor(x2, y2, method = 'pearson')
+```
+
+## Punto 2.2
+Estadístico y valor crítico ($t_0$, $t_{\alpha/2, df}$)
+```{r}
+gl2 <- n2 - 2
+t_02 <- r2 * sqrt(gl2) / sqrt(1 - r2^2)
+alpha <- 0.05
+t_tab2_2 <- qt(1 - alpha/2, df = gl2)
+```
+
+### Decisión
+```{r}
+if (abs(t_02) > t_tab2_2) {
+  d2 <- "Rechazar H0: El número de proyectos está directamente relacionado con las ayudas recibidas."
+} else {
+  d2 <- "No Rechazar H0: No hay evidencia suficiente para decir que el número de proyectos no está relacionado con las ayudas recibidas."
+}
+d2
+cor.test(x2,y2, method = 'pearson')
+```
+
+Se encontró una correlación negativa moderada y estadísticamente significativa entre el número de proyectos y las ayudas recibidas (r ≈ −0.6675, p = 0.0177). En esta muestra, a mayor número de proyectos se asocia una tendencia a recibir menos ayuda.
+
+## Punto 2.3
+Estadístico y valor crítico  ($t_0$, $t_{\alpha, df}$)
+```{r}
+gl2 <- n2 - 2
+t_02 <- r2 * sqrt(gl2) / sqrt(1 - r2^2)
+alpha <- 0.05
+t_tab2 <- qt(1 - alpha, df = gl2)
+```
+
+### Decisión
+```{r}
+if (t_02 > t_tab2) {
+  d2 <- "Rechazar H0: evidencia a favor de rho > 0"
+} else {
+  d2 <- "No rechazar H0: no hay evidencia de rho > 0"
+}
+d2
+```
+
+Los resultados del test unidireccional de correlación de Pearson con α = 0.05 muestran que no se niega la hipótesis nula lo que sugiere que no hay pruebas estadísticamente significativas para sostener que existe una correlación positiva entre el número de proyectos presentados y las ayudas obtenidas. 
+
+Esto indica que, a pesar de que hay una relación significativa entre la cantidad de proyectos y las ayudas, esta no es positiva, en realidad, podría ser una correlación negativa o una relación no lineal. Esto significa que cuando se presentan más proyectos, no siempre se reciben más ayudas. Podría incluso indicar que las universidades con un mayor número de proyectos son las que reciben proporcionalmente menos recursos.
+
+# Ejercicio 3
+Los siguientes datos se obtienen en un estudio de la relación entre el peso x (en kilogramos) y el volumen y (en centímetros cúbicos) de un tipo de recipiente:
+
+```{r}
+x3 <- c(5.52, 3.21, 4.32, 2.31, 4.30, 3.71, 2.75, 2.15, 4.41)
+y3 <- c(36.5, 27.2, 27.7, 28.3, 30.3, 29.7, 29.5, 26.3, 32.2)
+
+df_recipientes <- data.frame(x = x3, y = y3)
+```
+
+## Prueba de Normalidad
+```{r}
+shapiro.test(df_recipientes$x)
+shapiro.test(df_recipientes$y)
+```
+
+## Coeficiente de Pearson ($r$)
+```{r}
+x3 <- df_recipientes$x
+y3 <- df_recipientes$y
+n3 <- length(x3)
+
+xbar3 <- sum(x3) / n3
+ybar3 <- sum(y3) / n3
+
+xc3 <- x3 - xbar3
+yc3 <- y3 - ybar3
+
+Sxy3 <- sum(xc3 * yc3)   
+Sxx3 <- sum(xc3^2)            
+Syy3 <- sum(yc3^2)         
+
+r3 <- Sxy3 / sqrt(Sxx3 * Syy3)
+
+tibble(
+  n3 = n3,
+  ptiempo3 = xbar3,
+  ppeso3  = ybar3,
+  Sxy3 = Sxy3,
+  Sxx3 = Sxx3,
+  Syy3 = Syy3,
+  r_pearson3 = r3
+)
+cor(x3, y3, method = 'pearson')
+```
+
+Estadístico y valor crítico  ($t_0$, $t_{\alpha, df}$)
+```{r}
+gl3 <- n3 - 2
+t_03 <- r3 * sqrt(gl3) / sqrt(1 - r3^2)
+alpha3 <- 0.01
+t_tab3 <- qt(1 - alpha3, df = gl3) 
+```
+
+### Decisión
+```{r}
+if (t_03 > t_tab3) {
+  d3 <- "Al rechazar la hipótesis nula, concluimos que los datos aportan evidencia suficiente para afirmar que existe una correlación positiva entre las variables"
+} else {
+  d3 <- "Al no rechazar la hipótesis nula, concluimos que los datos no aportan evidencia suficiente para sostener que exista una correlación positiva entre las variables."
+}
+d3
+```
+
+Los resultados de la prueba unilateral de correlación de Pearson con un nivel de significancia α = 0.01 revelan que se rechaza la hipótesis nula, lo cual demuestra que hay evidencia estadísticamente significativa para sostener que entre el volumen y el peso de los recipientes existe una correlación positiva. Una correlación lineal moderadamente fuerte y directa entre estas variables se infiere con un coeficiente de correlación muestral de r = 0.792 lo que significa que el volumen tiende a aumentar en la misma proporción del peso del contenedor.
+
+# Ejercicio 4
+Se ha seleccionado una muestra aleatoria de 12 estudiantes de bachillerato que han repetido el séptimo grado este año y, para cada uno, se ha anotado el promedio global de las calificaciones de todas las asignaturas, tanto el de este año (y) como el del año pasado (x):
+
+
+```{r}
+# Datos
+x <- c(65, 55, 70, 65, 70, 55, 70, 50, 55, 65, 50, 55)
+y <- c(90, 85, 87, 94, 98, 81, 91, 76, 74, 85, 74, 76)
+
+
+datos <- data.frame(x, y)
+print(datos)
+
+```
+
+## Punto 1
+```{r}
+shapiro.test(x)
+```
+
+```{r}
+shapiro.test(y)
+```
+Se aprecia que, con un 95% de confianza, el promedio de calificaciones del año pasado (`x`) no es producto de una distribución normal ($p-valor = 0.038$), pero sí lo es el promedio del presente año (`y`), cuyo p-valor es $0.429$. Aplicamos Spearman debido a que una de las variables no muestra un comportamiento normal:
+
+```{r}
+# función correlación
+cor(x,y, method = 'spearman')
+```
+
+```{r}
+cor.test(x,y,method = 'spearman', exact = FALSE)
+```
+
+La correlación de Spearman entre la media de notas del año pasado (denotada como "x") y la del presente (denotada como "y") reveló un coeficiente $p = 0.807$, lo que señala una correlación positiva muy fuerte; en otras palabras, un promedio más alto el año pasado se traduce en uno más elevado este año.
+
+## Punto 2
+- Escala ordinal : Las variables usan una escala numérica que permite ordenarlas.
+- Relación monótona: Se observa que, en general, al aumentar una variable, la otra también tiende a aumentarlo cual se refleja en el gráfico de dispersión.
+
+```{r}
+datos %>% 
+  ggplot(aes(x = x, y = y)) +
+  geom_point(alpha = 1, color = "purple", size = 3) +
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE, color = "purple4") +
+  labs(x = "Promedios (Año pasado)",
+       y = "Promedios (Año actual)"
+  ) +
+  theme_bw()+
+  facet_grid(.~ "Dispersión entre promedio de calificaciones de este año y el anterior")
+```
+
+- Independencia: Las calificaciones de un estudiante no afectan ni dependen de las demás, asi cada observacion es independiente de las otras.
+
+# Ejercicio 5
+
+```{r}
+x <- c(4200, 3600, 3750, 3675, 4050, 2770, 4870, 4500, 3450, 2700, 3750, 3300)
+y <- c(370, 340, 375, 310, 350, 200, 400, 375, 285, 225, 345, 285)
+
+
+datos <- data.frame(
+  MarcaA_horas = x,
+  MarcaB_minutos = y
+)
+print(datos)
+
+```
+
+## Punto 1
+```{r}
+
+n = nrow(datos)
+xbar = mean(x)
+ybar = mean(y)
+xc <- x-xbar
+yc <- y-ybar
+Sxy = sum(xc*yc)
+Sxx = sum(xc*xc)
+Syy = sum(yc*yc)
+
+r <- Sxy/sqrt(Sxx*Syy)
+
+r
+```
+
+El coeficiente $r = 0.923$ que se obtuvo en la evaluación de correlación de Pearson entre el tiempo de vida en horas de un bombillo de marca A (`x`) y el tiempo de vida en minutos de un bombillo de marca B (`y`) señala una correlación positiva muy fuerte, lo cual quiere decir que a medida que aumenta la duración del bombillo A, también lo hace la del bombillo B.
+
+## Punto 2
+
+Si cambiamos el orden de las variables la correlación de pearson no cambia pues es simétrica ($r(x,y) = r(y,x)$).
+
+```{r}
+n = nrow(datos)
+x = datos$MarcaB_minutos
+y = datos$MarcaA_horas
+xbar = mean(x)
+ybar = mean(y)
+xc <- x-xbar
+yc <- y-ybar
+Sxy = sum(xc*yc)
+Sxx = sum(xc*xc)
+Syy = sum(yc*yc)
+r <- Sxy/sqrt(Sxx*Syy)
+r
+```
+
+## Punto 3
+Sabiendo que el producto por un escalar no cambia la linealidad de la relación, expresar (`y`) en horas no cambiaría la correlación
+
+```{r}
+n = nrow(datos)
+x = datos$MarcaA_horas
+y = datos$MarcaB_minutos
+y = y/60
+xbar = mean(x)
+ybar = mean(y)
+xc <- x-xbar
+yc <- y-ybar
+Sxy = sum(xc*yc)
+Sxx = sum(xc*xc)
+Syy = sum(yc*yc)
+r <- Sxy/sqrt(Sxx*Syy)
+r
+```
+
+## Punto 4
+
+```{r}
+qqPlot(datos$MarcaA_horas, main = "qq-Plot Marca A (horas)")
+qqPlot(datos$MarcaB_minutos, main = "qq-Plot Marca B (minutos)")
+```
+
+En los qq-plots se ve que la mayoría de los puntos siguen bastante bien la línea, aunque con algunas diferencias, eso significa que las variables no tienen una forma perfectamente normal pero sí se parecen bastante.
+
+## Punto 5
+
+```{r}
+x = datos$MarcaA_horas
+y = datos$MarcaB_minutos
+n <- length(x)
+r <- cor(x, y, method = "pearson")
+
+gl = n-2
+t0 <- (r*sqrt(n-2))/sqrt(1-r^2)
+alpha = 0.05
+t_tab <- qt(1-alpha/2, df = gl)
+pvalor <- 2*pt(-abs(t0), df = gl)
+
+pvalor
+```
+
+Como el valor p es menor a 0.001, podemos descartar la idea de que no exista relación, esto nos dice que la conexión entre las variables realmente es significativa y no se debe al azar.
+
+# Ejercicio 6
+
+```{r}
+peso <- c(165,167,180,155,212,175,190,210,200,149,158,169,170,
+          172,159,168,174,183,215,195,180,143,240,235,192,187)
+
+bp <- c(130,133,150,128,151,146,150,140,148,125,133,135,150,
+        153,128,132,149,158,150,163,156,124,170,165,160,159)
+datos <- data.frame(Peso = peso, BP_sistolica = bp)
+head(datos)
+
+```
+
+## Punto 1
+
+```{r}
+# Pearson paso a paso
+
+# vectores y tamaño
+n = nrow(datos)
+x = datos$Peso
+y = datos$BP_sistolica
+# promedios
+xbar = mean(x)
+ybar = mean(y)
+
+#desviaciones
+xc <- x-xbar
+yc <- y-ybar
+
+# Sxy, Sxx, Syy
+Sxy = sum(xc*yc)
+Sxx = sum(xc*xc)
+Syy = sum(yc*yc)
+
+# coef de pearson
+r <- Sxy/sqrt(Sxx*Syy)
+
+r
+```
+
+```{r}
+cor(x,y,method = 'pearson')
+```
+
+El análisis de correlación de Pearson entre el peso y la presión arterial sistólica (BP) arrojó un coeficiente r = 0.773 lo que refleja una correlación positiva fuerte: a mayor peso mayor presión sistólica.
+
+## Punto 2
+
+```{r}
+r <- cor(x, y, method = "pearson")
+
+# Transformación de Fisher
+gl = n-2
+t0 <- (r*sqrt(n-2))/sqrt(1-r^2)
+
+alpha = 0.05
+t_tab <- qt(1-alpha/2, df = gl)
+
+pvalo <- 2*pt(-abs(t0), df = gl)
+
+pvalo
+```
+
+```{r}
+cor.test(x,y,method = 'pearson')
+```
+El resultado de la prueba de significancia ($p$-valor < 0.001) permite rechazar la hipótesis nula de que no exista correlación confirmando que la relación encontrada es estadísticamente significativa.
+
+## Punto 3
+
+```{r}
+n <- length(x)
+r <- cor(x, y, method = "pearson")
+
+# Transformación de Fisher
+rho0 <- 0.6
+z_r  <- atanh(r)
+z_r0 <- atanh(rho0)
+se   <- 1/sqrt(n-3)
+
+Z <- (z_r - z_r0)/se
+pval <- 2*(1 - pnorm(abs(Z)))
+pval
+```
+
+En otra prueba, el valor obtenido ($p$-valor > 0.1) indica que no se puede rechazar la hipótesis nula de que $p = 0.6$, lo que significa que no hay evidencia suficiente para concluir que $p$ sea distinto de 0.6 con un nivel de confianza del 95%.
+
+## Punto 4
+
+```{r}
+# Intervalo de confianza
+z0 = atanh(r)
+se_z <- 1/sqrt(n-3)
+z_tab <- qnorm(1-alpha/2)
+
+ci = c(z0-se_z*z_tab,z0+se_z*z_tab)
+IC <- tanh(ci)
+IC
+```
+
+El intervalo de confianza al 95% para el coeficiente de correlación de Pearson se ubica entre 0.551 y 0.893, lo que respalda la existencia de una asociación positiva fuerte entre las variables.
