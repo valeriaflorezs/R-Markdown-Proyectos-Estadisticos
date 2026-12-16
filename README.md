@@ -1,50 +1,43 @@
-# 📊 R-Markdown: Proyectos de Estadística Aplicada
+# R Markdown: Applied Statistics Projects
 
-Este repositorio contiene una colección de análisis estadísticos realizados en **R** y documentados con **R Markdown**. El objetivo principal es demostrar la aplicación práctica de la estadística inferencial (pruebas de hipótesis y análisis de correlación) para extraer conclusiones significativas a partir de diferentes conjuntos de datos.
+**English** · [Español](README.es.md)
 
-## 🛠️ Habilidades Técnicas y Herramientas
+Collection of statistical analyses in **R**, documented with **R Markdown** for reproducibility. It covers hypothesis testing on categorical data (chi-square tests on contingency tables) and correlation analysis (Pearson and Spearman). All tests use α = 0.05.
 
-* **Lenguaje de Programación:** R
-* **Documentación:** R Markdown (`.Rmd`) para reproducibilidad.
-* **Paquetes Clave:** `tidyverse` (manipulación de datos y visualización), `car` (diagnóstico de modelos).
-* **Visualización:** Gráficos de dispersión y QQ-Plots para la exploración de datos y verificación de supuestos.
+## Results
 
-## 📈 Proyectos Incluidos
+### 1. Contingency tables and chi-square tests
 
-Los proyectos están organizados en carpetas según el tipo de metodología estadística aplicada.
+Files: `TablaContingenciaME_VFS.Rmd` and `.html`
 
-### 1. Taller de Tablas de Contingencia y Pruebas Chi-Cuadrado ($\chi^2$)
+| Analysis | Conclusion |
+|---|---|
+| Animal survival by sex | No evidence that survival per time interval differs between males and females (p = 0.0556) |
+| Social projects vs. number of PhDs | Significant association: having a social-work project depends on the number of PhDs at the university (p = 0.0310) |
+| Sleep habits by sex | The share of students who go to bed early differs significantly between men and women (p = 0.00207) |
+| Vision problems vs. computer use | Vision problems are significantly associated with computer work habits (p = 0.00072) |
 
-**Ubicación:** `/TablaContingenciaME_VFS`
+### 2. Correlation coefficients
 
-Este taller se enfoca en evaluar la **independencia** y la **asociación** entre variables categóricas utilizando la prueba de Chi-Cuadrado. Se realizan pruebas de hipótesis con un nivel de significancia de $\alpha = 0.05$.
+Files: `Taller_Correlacion_VF_KB.Rmd` and `.html`
 
-| Análisis Destacado | Conclusión Principal |
-| :--- | :--- |
-| **Sobrevivencia Animal** | No hay evidencia suficiente para afirmar que la supervivencia por intervalo de tiempo difiera entre machos y hembras (p = 0.0556). |
-| **Proyectos Sociales vs. Doctores** | Se encontró una asociación significativa: la existencia de un proyecto de trabajo social **depende** del número de doctores en la universidad (p = 0.0310). |
-| **Hábitos de Sueño por Sexo** | La proporción de estudiantes que se acuestan temprano **difiere significativamente** entre hombres y mujeres (p = 0.00207). |
-| **Problemas Visuales y Uso de PC** | Existe una asociación significativa: los problemas visuales **están asociados** con los hábitos de trabajar en el computador (p = 0.00072). |
+| Analysis | Coefficient | Conclusion |
+|---|---|---|
+| Advertising vs. sales | Pearson r ≈ 0.062 | No significant linear relationship (p = 0.8191) |
+| Projects vs. funding (universities) | Pearson r ≈ −0.667 | Significant negative correlation (p = 0.0177) |
+| Weight vs. volume (containers) | Pearson r ≈ 0.792 | Strong, significant positive correlation |
+| Past vs. current GPA | Spearman ρ ≈ 0.807 | Very strong positive correlation |
+| Weight vs. blood pressure | Pearson r ≈ 0.773 | Strong, significant positive correlation |
 
----
+## Tech stack
 
-### 2. Taller de Coeficientes de Correlación
+R · R Markdown · tidyverse · car · scatter plots and Q–Q plots for assumption checks
 
-**Ubicación:** `/Taller_Correlacion_VF_KB`
+## Getting started
 
-Este taller examina la **fuerza** y la **dirección** de la relación lineal o monótona entre dos variables continuas, aplicando el coeficiente de correlación de Pearson ($\rho$) y el coeficiente de Spearman.
+Open the `.html` files in a browser to read the full reports (code, plots and test output), or open the `.Rmd` files in RStudio to run or modify the analyses.
 
-| Análisis Destacado | Coeficiente de Correlación | Conclusión Principal |
-| :--- | :--- | :--- |
-| **Publicidad vs. Ventas** | Pearson ($r \approx 0.062$) | **No existe** relación lineal significativa (p = 0.8191). |
-| **Proyectos vs. Ayudas (Universidades)** | Pearson ($r \approx -0.667$) | Correlación negativa significativa: **a mayor número de proyectos, menor ayuda** (p = 0.0177). |
-| **Peso vs. Volumen (Recipientes)** | Pearson ($r \approx 0.792$) | Correlación positiva fuerte y significativa. |
-| **Promedios de Calificaciones** | Spearman ($\rho \approx 0.807$) | Correlación positiva muy fuerte: un mejor promedio pasado se asocia fuertemente con un mejor promedio actual. |
-| **Peso vs. Presión Arterial** | Pearson ($r \approx 0.773$) | Correlación positiva fuerte y significativa. |
+## Authors
 
-## 💡 Cómo Ver los Archivos
-
-Para ver los resultados completos (incluyendo gráficos, código R y resultados de pruebas), se recomienda abrir los archivos generados:
-
-1.  Abrir el archivo `.html` (o `.pdf`) correspondiente en el navegador.
-2.  Si desea ejecutar o modificar el análisis, abra el archivo `.Rmd` en RStudio.
+- **Valeria Florez Sarmiento** · [GitHub](https://github.com/valeriaflorezs)
+- Katherin Barrera López (correlation workshop)
